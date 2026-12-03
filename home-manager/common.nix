@@ -16,14 +16,7 @@
     nixpkgs-fmt  # nix formatter
     python3
     svelte-language-server
-    # pnpm includes platform-specific optional dependencies.
-    (typescript-language-server.overrideAttrs (_finalAttrs: previousAttrs: lib.optionalAttrs (previousAttrs.version == "6.0.2") {
-      pnpmDeps = previousAttrs.pnpmDeps.override {
-        hash = if pkgs.stdenv.hostPlatform.isLinux
-          then "sha256-xR/EF60lVBsITKgH7wCM2wHM46PFQevD51KfCENSUH4="
-          else "sha256-PmyJb8090pEPc09Tbv8RgdvQpzpba2L8ve87+aVncQU=";
-      };
-    }))
+    typescript-language-server
     vscode-langservers-extracted
     ripgrep
     sqlite
