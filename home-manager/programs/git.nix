@@ -50,7 +50,6 @@ in
       color.ui = "auto";
 
       diff = {
-        color = "always";
         algorithm = "histogram";
         renames = "copies";
         colorMoved = "default";
@@ -76,7 +75,6 @@ in
       tag.sort = "version:refname";
 
       log = {
-        color = "always";
         date = "iso";
       };
 
