@@ -6,10 +6,10 @@
 
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "opencode";
-  version = "2.4.4";
+  version = "2.4.5";
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/@opencode/cli-darwin-arm64/-/cli-darwin-arm64-${version}.tgz";
-    hash = "sha256-pU4/2IhiwIcS6IDkdMg/DAo/8MNiCcUejEOM+KYGL3k=";
+    hash = "sha256-bTV0NHsFYW2sppFT6jsOVxiTRmWCvmDCn1DnplG8B5o=";
   };
   sourceRoot = "package";
   propagatedBuildInputs = [ pkgs.ripgrep ];
