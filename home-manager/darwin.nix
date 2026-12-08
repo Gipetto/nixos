@@ -9,6 +9,7 @@ in
     ./common.nix
     ./programs/fonts.nix
     ./programs/ghostty
+    ./programs/ovis.nix
   ];
 
   xdg.configFile."nix/nix.conf".text = ''
