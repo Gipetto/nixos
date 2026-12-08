@@ -9,4 +9,6 @@
   };
 
   home.packages = with pkgs; [];
+
+  programs.zsh.shellAliases.hs = "docker compose exec headscale headscale";
 }
