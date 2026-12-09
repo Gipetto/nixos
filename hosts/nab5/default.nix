@@ -38,7 +38,10 @@
     };
   };
 
-  powerManagement.cpuFreqGovernor = lib.mkForce "performance";
+  # Let intel_pstate scale clocks (hardware-configuration.nix defaults to
+  # powersave, which still boosts on demand); thermald manages the mobile
+  # CPU's thermal limits before it hard-throttles under sustained load.
+  services.thermald.enable = true;
   # This next line doesn't appear to work
 
   systemd.sleep.settings.Sleep = {
@@ -72,7 +75,9 @@
   };
 
   nix = {
+    # Keep upgrades, GC and store optimisation from competing with Plex.
     daemonCPUSchedPolicy = "batch";
+    daemonIOSchedClass = "idle";
     gc = {
       automatic = true;
       dates = "weekly";
@@ -141,6 +146,9 @@
     daemon.settings = {
       experimental = false;
       userland-proxy = false;
+      # Rotated, compressed, size-capped container logs (applies to
+      # containers created after the change).
+      log-driver = "local";
       dns = [
         "192.168.1.1"
       ];
@@ -151,8 +159,9 @@
     #};
   };
 
-  fileSystems."/".options = [ "noatime" "discard" ];
-  fileSystems."/mnt/data".options = [ "noatime" "discard" ];
+  # No continuous `discard`: services.fstrim (on by default) trims weekly.
+  fileSystems."/".options = [ "noatime" ];
+  fileSystems."/mnt/data".options = [ "noatime" ];
 #  fileSystems."/mnt/diskface".options = [ "noatime" "discard" "nodev" ];
 
   # Stupid n00b hack to list all installed packages in /etc/current-system-packages
