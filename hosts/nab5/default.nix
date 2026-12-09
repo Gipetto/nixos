@@ -22,7 +22,9 @@
     kernelPackages = pkgs.linuxPackages_latest;
     initrd.kernelModules = [ "i915" ];
     blacklistedKernelModules = [
-      "mt7921e" # lazier than uninstalling the wifi/bluethooth card
+      # Lazier than uninstalling the MT7921K Wi-Fi/Bluetooth card
+      "mt7921e" # Wi-Fi
+      "btusb" # Bluetooth
     ];
   };
 
@@ -32,7 +34,6 @@
       enable = true;
       extraPackages = with pkgs; [
         intel-media-driver
-        intel-vaapi-driver
       ];
     };
   };
@@ -52,21 +53,21 @@
     enableIPv6 = false;
   };
 
+  # Unprivileged owner for container files (PUID/PGID in docker-configs).
+  # Docker itself runs rootful; the IDs are fixed because docker-configs
+  # hard-codes them in its .env files.
   users = {
-    users = {
-      rootless = {
-        isNormalUser = false;
-        isSystemUser = true;
-        description = "Docker rootless user";
-        group = "rootless";
-        extraGroups = [ "video" "render" ];
-      };
+    users.rootless = {
+      isSystemUser = true;
+      uid = 994;
+      group = "rootless";
+      description = "Docker container file owner";
+      extraGroups = [ "video" "render" ];
     };
 
-    groups = {
-      rootless = {
-        members = [ "shawn" "docker" ];
-      };
+    groups.rootless = {
+      gid = 993;
+      members = [ "shawn" ];
     };
   };
 

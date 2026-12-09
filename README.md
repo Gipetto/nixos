@@ -1,49 +1,63 @@
 # WookieeNix
 
+Flake with:
+
+- `nixosConfigurations.nab5`: home server (NixOS + Home Manager)
+- `nixosConfigurations.tower`: desktop (NixOS + Home Manager)
+- `homeConfigurations."shawn@darwin"`: macOS (Home Manager only)
+
 ## Install
 
-Install nix (if not NixOS or nix already installed) and check out this repo in to ~/Projects.
-
-Specifically not bootstrapping the host in the install script to make this a process that's friendly to bootstrapping new hosts.
+Install Nix (if not on NixOS and Nix isn't already installed) and check out
+this repo into `~/Projects`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gipetto/nixos/main/install.sh | bash
 ```
 
+The script deliberately doesn't apply a configuration, so it also works for
+bootstrapping a new host.
+
 ### Post-install: NixOS
 
-To restore a new NixOS host:
-
 ```sh
-sudo cp /etc/nixos /etc/nixos-orig
+sudo cp -r /etc/nixos /etc/nixos-orig
 git clone git@github.com:Gipetto/nixos.git ~/Projects/nixos
 cd ~/Projects/nixos
 ```
 
-If this is a new host:
-- create host specific files in the `hosts` directory
-- update `flake.nix` to reflect necessary changes
+For a new host:
+
+- Create `hosts/<host>/default.nix` and copy in the generated
+  `/etc/nixos/hardware-configuration.nix` as `hosts/<host>/hardware-configuration.nix`
+- Add the host to `nixosConfigurations` in `flake.nix` and to `NIXOS_HOSTS`
+  in the `Makefile`
+
+Then apply it:
 
 ```sh
 make rebuild
 ```
 
-**Open Question:** what is the best way to do hardware configuration in the 
-new flake world?
-
-### Post-install: Linux (Non-NixOS)
-
-```sh
-cd ~/Projects/nixos
-make rebuild
-```
-
-### Post-install: MacOS
+### Post-install: macOS
 
 ```sh
 cd ~/Projects/nixos
 make rebuild
 ```
+
+## Automatic upgrades (nab5)
+
+`nab5` runs `nixos-upgrade.service` nightly at 02:00. It builds
+`github:Gipetto/nixos#nab5`, so it applies whatever is pushed to `main`;
+local, unpushed changes are not picked up. To move the server forward:
+
+```sh
+make update   # bump flake.lock
+git commit -am "Update flake inputs" && git push
+```
+
+Check the last run with `systemctl status nixos-upgrade`.
 
 ## Notes
 
@@ -61,50 +75,49 @@ make rebuild
 
 - [NixOS Manual](https://nixos.org/manual/nixos/stable/)
 - [Home Manager](https://nix-community.github.io/home-manager/index.html#ch-nix-flakes)
-- [Nix Darwin](http://daiderd.com/nix-darwin/)
 
 # Cheat Sheet
 
-Find details on Packages, NixOS options and Flakes: 
+Find details on Packages, NixOS options and Flakes:
 [https://search.nixos.org](https://search.nixos.org)
-
 
 ## Nix Commands
 
 | Operation | Command |
 | --------- | ------- |
 | Search | `nix search nixpkgs -t name 'package'` |
-| Update flake inputs | `nix flake update` |
-| Apply config (NixOS) | `sudo nixos-rebuild switch --flake .#nab5` |
-| Apply config (Darwin) | `make rebuild` |
-| Apply config (Linux HM) | `nix run .#homeConfigurations.tower` |
+| Update flake inputs | `make update` |
+| Apply config (any host) | `make rebuild` |
+| Apply config (NixOS, explicit) | `sudo nixos-rebuild switch --flake .#<host>` |
+| Check the flake | `make check` |
 
 **A full upgrade cycle consists of:**
 - Update flake inputs
-- Apply config
+- Apply config (or, on nab5, push and let the nightly upgrade apply it)
 
 ## Nix-Shell
 
 | Operation | Command |
 | --------- | ------- |
-| New shell with packages | `nix-shell -p pandoc` |
+| New shell with packages | `nix shell nixpkgs#pandoc` |
 
 ## Garbage Collection & Pruning
 
+`nab5` also collects garbage weekly (generations older than 7 days).
+
 | Operation | Command |
 | --------- | ------- |
-| Remove all generations | `nix-env --delete-generations old` |
-| Remove specific generations | `nix-env --delete-generations 10 11 14` |
-| Remove generations by age | `nix-env --delete-generations 14d` |
-| Garbage collect | `nix-store --gc` |
-| Remove old & garbage collect | `nix-collect-garbage -d` |
+| Remove old generations & garbage collect | `make clean` |
+| Remove system generations older than 14 days (NixOS) | `sudo nix-collect-garbage --delete-older-than 14d` |
+| List system generations (NixOS) | `nixos-rebuild list-generations` |
 
 ## Show installed packages
+
 | Operation | Command |
 | --------- | ------- |
-| List packages in current environment | `nix-env -q` |
-| List packages in current system & current environment | `nix-store -q --requisites /run/current-system ~/.nix-profile` |
-| List direct dependencies of the current system | `nix-store -q --references /run/current-system` |
+| System packages (NixOS) | `cat /etc/current-system-packages` (nab5) |
+| Current system closure | `nix-store -q --requisites /run/current-system` |
+| Direct dependencies of the current system | `nix-store -q --references /run/current-system` |
 
 # Discover package configuration options
 
@@ -123,7 +136,6 @@ homeConfigurations."shawn@darwin".options.programs.zsh
 
 To permanently mount a drive, update `hosts/<host>/default.nix`. Keep hardware-specific mount definitions in `hosts/<host>/hardware-configuration.nix` when appropriate.
 
-
 ## Test in VM
 
 ```sh
@@ -133,8 +145,7 @@ nixos-rebuild build-vm --flake .#nab5
 
 [More Info on VMs](https://nixos.org/manual/nixos/stable/)
 
-
-## Uninstall (Mac, non-NixOS Linux)
+## Uninstall (macOS)
 
 [Uninstalling Nix (Determinate)](https://docs.determinate.systems/nix/installation/uninstalling)
 
