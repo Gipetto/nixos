@@ -24,7 +24,7 @@
     hyprlauncher
     inputs.hyprkeys.packages.${pkgs.stdenv.hostPlatform.system}.default
     lm_sensors
-    nvtopPackages.nvidia
+    nvtop
     vlc
     wl-clipboard
     xdg-utils

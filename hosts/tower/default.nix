@@ -13,8 +13,8 @@
       options = "--delete-older-than 7d";
     };
     settings = {
-      max-jobs = "auto";
-      cores = 16;
+      max-jobs = 8;
+      cores = 4; # 8 jobs x 4 cores = 32 threads
       extra-sandbox-paths = [
         config.programs.ccache.cacheDir
       ];
@@ -41,7 +41,6 @@
       tmpfsSize = "50%"; # use up to 32gb of ram for tmpfs
     };
     initrd = {
-      systemd.enable = true;
       kernelModules = [
         "dm-mod"
       ];
@@ -109,7 +108,7 @@
     modesetting.enable = true;
     powerManagement.enable = true;
     powerManagement.finegrained = false;
-    open = false;
+    open = true; # Turing (RTX 2070 SUPER) supports the open kernel module
     nvidiaSettings = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
@@ -123,8 +122,6 @@
       amd.updateMicrocode = true;
     };
   };
-
-  powerManagement.cpuFreqGovernor = "schedutil";
 
   programs = {
     hyprland = {
@@ -216,6 +213,9 @@
     #  setSocketVariable = true;
     #};
   };
+
+  # compressed swap in RAM as a safety net for builds and /tmp on tmpfs
+  zramSwap.enable = true;
 
   fileSystems."/".options = [
     "noatime"
