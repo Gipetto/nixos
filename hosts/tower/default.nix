@@ -12,6 +12,7 @@
       dates = "weekly";
       options = "--delete-older-than 7d";
     };
+    optimise.automatic = true; # hard-link identical store files
     settings = {
       max-jobs = 8;
       cores = 4; # 8 jobs x 4 cores = 32 threads
@@ -49,6 +50,9 @@
       sysctl = {
         "vm.swappiness" = 10; # prefer ram over swap
         "vm.vfs_cache_pressure" = 50; # prefer to keep more in cache
+        # cap dirty page cache so writeback to SATA disks doesn't stall
+        "vm.dirty_background_bytes" = 268435456; # 256 MiB
+        "vm.dirty_bytes" = 1073741824; # 1 GiB
       };
     };
     kernelPackages = pkgs.linuxPackages_latest;
@@ -172,6 +176,9 @@
     };
     fstrim = {
       enable = true;
+    };
+    smartd = {
+      enable = true; # watch drive health, log warnings to the journal
     };
     avahi = {
       enable = true;
