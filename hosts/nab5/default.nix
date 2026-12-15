@@ -122,14 +122,23 @@
   # };
 
   # List services that you want to enable:
-  services.openssh.enable = true;
+  # Password login stays on as a fallback: nab5 is headless, so a broken key
+  # would otherwise lock it out. Keys live in ~/.ssh/authorized_keys, not Nix.
+  services.openssh = {
+    enable = true;
+    settings.PermitRootLogin = "no";
+  };
   services.avahi.enable = true;
 
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  networking.firewall.enable = false; # enable firewall once docker is settled in
+  # SSH and mDNS ports come from their modules' openFirewall defaults. Docker
+  # publishes container ports through FORWARD, so the INPUT firewall does not
+  # filter them; only host-network containers need rules here.
+  networking.firewall.enable = true;
+
+  # Plex runs with network_mode "host" (docker-configs media/docker-compose.yaml:41),
+  # so all documented LAN ports are open; tailnet access is narrowed at the router.
+  networking.firewall.allowedTCPPorts = [ 32400 32469 8324 3005 ];
+  networking.firewall.allowedUDPPorts = [ 1900 32410 32412 32413 32414 ];
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
