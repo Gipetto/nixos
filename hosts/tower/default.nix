@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../common/locale.nix
+    ./llama.nix
   ];
 
   nix = {
@@ -14,10 +15,16 @@
     };
     optimise.automatic = true; # hard-link identical store files
     settings = {
-      max-jobs = 8;
-      cores = 4; # 8 jobs x 4 cores = 32 threads
+      # Let a single large build (e.g. CUDA) use all 32 threads; fewer
+      # concurrent jobs keeps oversubscription and RAM use in check.
+      max-jobs = 4;
+      cores = 0;
       extra-sandbox-paths = [
         config.programs.ccache.cacheDir
+      ];
+      extra-substituters = [ "https://cache.nixos-cuda.org" ];
+      extra-trusted-public-keys = [
+        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
       ];
     };
   };
