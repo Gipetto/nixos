@@ -10,7 +10,7 @@
       hf-repo = "unsloth/Qwen3.5-9B-GGUF:Q4_K_M";
       alias = "gpt-5-nano";
       api-key-file = "/run/credentials/llama-cpp.service/api-key";
-      ctx-size = 8192;
+      ctx-size = 16384;
       parallel = 1;
       n-gpu-layers = 99;
       reasoning = "off";
