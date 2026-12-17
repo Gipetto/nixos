@@ -18,7 +18,25 @@
     };
   };
 
-  # The key lives outside this public repo; create it on tower first.
+  # The key lives outside this public repo. It is generated on first boot
+  # and kept after that; read it with `sudo cat /etc/llama-cpp/api-key`.
   systemd.services.llama-cpp.serviceConfig.LoadCredential =
     "api-key:/etc/llama-cpp/api-key";
+
+  systemd.services.llama-cpp-api-key = {
+    description = "Generate the llama.cpp API key if it is missing";
+    wantedBy = [ "llama-cpp.service" ];
+    before = [ "llama-cpp.service" ];
+    unitConfig.ConditionPathExists = "!/etc/llama-cpp/api-key";
+    path = [ pkgs.coreutils ];
+    serviceConfig = {
+      Type = "oneshot";
+      UMask = "0077";
+    };
+    script = ''
+      install -d -m 700 /etc/llama-cpp
+      head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /etc/llama-cpp/api-key.tmp
+      mv /etc/llama-cpp/api-key.tmp /etc/llama-cpp/api-key
+    '';
+  };
 }
