@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../common/locale.nix
+    ./llama.nix
   ];
 
   nix = {
@@ -18,6 +19,10 @@
       cores = 4; # 8 jobs x 4 cores = 32 threads
       extra-sandbox-paths = [
         config.programs.ccache.cacheDir
+      ];
+      extra-substituters = [ "https://cache.nixos-cuda.org" ];
+      extra-trusted-public-keys = [
+        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
       ];
     };
   };
