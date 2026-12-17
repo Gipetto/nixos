@@ -7,6 +7,13 @@ USER := $(shell whoami)
 # List of hosts that run full NixOS (not just Home Manager)
 NIXOS_HOSTS := nab5 tower
 
+# Binary caches a host needs before its own nix.conf has them, i.e. on the
+# first rebuild of a fresh install. Passing them every time is harmless.
+# Keep in sync with nix.settings in hosts/<host>/default.nix.
+NIXOS_REBUILD_OPTS_tower := \
+	--option extra-substituters https://cache.nixos-cuda.org \
+	--option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
+
 # Default target
 help:
 	@echo "Available targets:"
@@ -31,7 +38,7 @@ ifeq ($(PLATFORM),Darwin)
 else ifeq ($(PLATFORM),Linux)
 ifneq ($(filter $(HOSTNAME),$(NIXOS_HOSTS)),)
 	@echo "Rebuilding NixOS system ($(HOSTNAME))..."
-	sudo nixos-rebuild switch --show-trace --flake .#$(HOSTNAME)
+	sudo nixos-rebuild switch --show-trace --flake .#$(HOSTNAME) $(NIXOS_REBUILD_OPTS_$(HOSTNAME))
 else
 	@echo "Unknown Linux host: $(HOSTNAME)"
 	@echo "Add $(HOSTNAME) to NIXOS_HOSTS in Makefile or create homeConfiguration"

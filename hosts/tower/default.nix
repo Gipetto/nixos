@@ -22,6 +22,8 @@
       extra-sandbox-paths = [
         config.programs.ccache.cacheDir
       ];
+      # Also passed by `make rebuild` (NIXOS_REBUILD_OPTS_tower in the
+      # Makefile) so a fresh install uses the cache on its first build.
       extra-substituters = [ "https://cache.nixos-cuda.org" ];
       extra-trusted-public-keys = [
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="

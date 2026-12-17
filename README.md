@@ -39,6 +39,31 @@ Then apply it:
 make rebuild
 ```
 
+A fresh install's hostname is still the installer default until the first
+rebuild, so name the host explicitly that time:
+
+```sh
+make rebuild HOSTNAME=tower
+```
+
+#### tower: first rebuild
+
+`make rebuild` passes tower's CUDA binary cache (`cache.nixos-cuda.org`) on
+the command line, because a fresh install's `nix.conf` doesn't list it yet.
+Without it, CUDA and llama.cpp compile from source for hours. If you rebuild
+without `make`, pass the flags yourself:
+
+```sh
+sudo nixos-rebuild switch --flake .#tower \
+  --option extra-substituters https://cache.nixos-cuda.org \
+  --option extra-trusted-public-keys 'cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M='
+```
+
+On first start, `llama-cpp` generates its API key in `/etc/llama-cpp/api-key`
+(read it with `sudo cat`) and downloads the model (about 6 GB). Clients use
+`http://tower.wookiee.internal:8080/v1` with that key, so copy the new key to
+them after a reinstall.
+
 ### Post-install: macOS
 
 ```sh
