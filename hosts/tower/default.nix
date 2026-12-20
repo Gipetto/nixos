@@ -4,7 +4,9 @@
   imports = [
     ./hardware-configuration.nix
     ../../common/locale.nix
-    ./llama.nix
+    # llama.cpp server, disabled: the GPU is too loud under load.
+    # Uncomment to bring it back (see README "tower: llama.cpp server").
+    # ./llama.nix
   ];
 
   nix = {

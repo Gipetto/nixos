@@ -50,8 +50,8 @@ make rebuild HOSTNAME=tower
 
 `make rebuild` passes tower's CUDA binary cache (`cache.nixos-cuda.org`) on
 the command line, because a fresh install's `nix.conf` doesn't list it yet.
-Without it, CUDA and llama.cpp compile from source for hours. If you rebuild
-without `make`, pass the flags yourself:
+Without it, CUDA packages (such as llama.cpp, when enabled) compile from
+source for hours. If you rebuild without `make`, pass the flags yourself:
 
 ```sh
 sudo nixos-rebuild switch --flake .#tower \
@@ -59,10 +59,17 @@ sudo nixos-rebuild switch --flake .#tower \
   --option extra-trusted-public-keys 'cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M='
 ```
 
-On first start, `llama-cpp` generates its API key in `/etc/llama-cpp/api-key`
-(read it with `sudo cat`) and downloads the model (about 6 GB). Clients use
-`http://tower.wookiee.internal:8080/v1` with that key, so copy the new key to
-them after a reinstall.
+#### tower: llama.cpp server
+
+`hosts/tower/llama.nix` defines a CUDA llama.cpp server, but it is **disabled**
+(the import is commented out in `hosts/tower/default.nix`) because the GPU is
+too loud under load. To enable it, uncomment `./llama.nix` there and run
+`make rebuild`.
+
+When enabled, `llama-cpp` generates its API key in `/etc/llama-cpp/api-key` on
+first start (read it with `sudo cat`) and downloads the model (about 6 GB).
+Clients use `http://tower.wookiee.internal:8080/v1` with that key, so copy the
+new key to them after a reinstall.
 
 ### Post-install: macOS
 
