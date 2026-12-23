@@ -53,7 +53,9 @@
     networkmanager.enable = true;
     hostName = "nab5";
     wireless.enable = lib.mkForce false;
-    enableIPv6 = false;
+    # Keep this on: NetworkManager brings IPv6 up on the LAN regardless, and
+    # `false` only makes NixOS omit the ip6tables firewall rules.
+    enableIPv6 = true;
   };
 
   # Unprivileged owner for container files (PUID/PGID in docker-configs).
@@ -136,7 +138,8 @@
   networking.firewall.enable = true;
 
   # Plex runs with network_mode "host" (docker-configs media/docker-compose.yaml:41),
-  # so all documented LAN ports are open; tailnet access is narrowed at the router.
+  # so all documented LAN ports are open; tailnet access is limited by the
+  # Headscale policy (docker-configs web/headscale/policy.hujson).
   networking.firewall.allowedTCPPorts = [ 32400 32469 8324 3005 ];
   networking.firewall.allowedUDPPorts = [ 1900 32410 32412 32413 32414 ];
 
