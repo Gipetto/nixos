@@ -1,18 +1,18 @@
 { pkgs, lib, ... }:
 
 let
-  version = "0.5.15";
+  version = "0.5.19";
   server = pkgs.fetchurl {
     url = "https://github.com/ovis-sh/ovis/releases/download/v${version}/ovis-server-darwin-arm64";
-    hash = "sha256-SbXER6r9KJVTi88PuzJOTfGa5c8YbR6Rd1CFP9qsA7g=";
+    hash = "sha256-jzrEndlGSN/LRnbwugDSpmpLc2phLykem99gTAUHE4E=";
   };
   dist = pkgs.fetchurl {
     url = "https://github.com/ovis-sh/ovis/releases/download/v${version}/ovis-dist.tar.gz";
-    hash = "sha256-BR/Y1BWVVw4xCG/lyBMWYTrpiCWIHy8DT9WUK5sZv1c=";
+    hash = "sha256-SZofKiSNyK9loSLbBZXH8dwZCbWRAg2jG/mavjL9sOY=";
   };
   ptySidecar = pkgs.fetchurl {
     url = "https://github.com/ovis-sh/ovis/releases/download/v${version}/ovis-pty-sidecar-darwin-universal";
-    hash = "sha256-OR761ihygscnVeDNDmYkr57vqLsO4CIEgo3iRp9BzsM=";
+    hash = "sha256-HCNQZbmNYOhQu2F43356Qodu5rXTYY2RIpTzU9W5ywc=";
   };
   ovisFiles = pkgs.stdenvNoCC.mkDerivation {
     pname = "ovis-files";
