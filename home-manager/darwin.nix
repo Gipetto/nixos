@@ -2,7 +2,6 @@
 let
   birrenIndustrial = import ./themes/birren-industrial/vscode-extension.nix { inherit pkgs; };
   cursorBirrenIndustrial = "shawnp.birren-industrial-${birrenIndustrial.version}";
-  opencode = import ./programs/opencode.nix { inherit pkgs; };
 in
 {
   imports = [
@@ -35,7 +34,6 @@ in
     _1password-cli
     docker-client
     iterm2
-    opencode
   ];
 
   targets.darwin = {
