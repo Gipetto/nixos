@@ -6,10 +6,12 @@
 
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "opencode";
-  version = "2.6.7";
+  # Held at 2.5.1, the last release before the 2.6.0 web UI rewrite: on 2.6.7
+  # the web UI never finishes loading on mobile. Test on a phone before bumping.
+  version = "2.5.1";
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/@opencode/cli-darwin-arm64/-/cli-darwin-arm64-${version}.tgz";
-    hash = "sha256-vysTg4Vv3CSNqAtGYCaA22b9n23GXccrdPOXeStdrd0=";
+    hash = "sha256-/sa675IrN84Ob5uLwB+hWnRQkaxMp4DS7d4ZFzBw6kc=";
   };
   sourceRoot = "package";
   propagatedBuildInputs = [ pkgs.ripgrep ];
