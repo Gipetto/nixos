@@ -6,7 +6,6 @@
     bat
     betterleaks
     btop
-    cf
     curl
     fd
     gh
