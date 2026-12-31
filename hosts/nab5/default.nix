@@ -8,6 +8,7 @@
     ../../common/locale.nix
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ./docker-update.nix
     ./headscale-acme.nix
   ];
 
