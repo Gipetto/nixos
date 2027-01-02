@@ -48,8 +48,8 @@ in
   programs.zsh.profileExtra = ''
     # macOS path_helper moves system paths ahead of Home Manager's sessionPath.
     path=(
-      "${config.home.homeDirectory}/.nix-profile/bin"
       "${config.home.homeDirectory}/.local/bin"
+      "${config.home.homeDirectory}/.nix-profile/bin"
       $path
     )
   '';
